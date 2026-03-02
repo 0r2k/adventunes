@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#120b09"/>
+      <stop offset="45%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <radialGradient id="r1" cx="0.2" cy="0.18" r="0.45">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="r2" cx="0.82" cy="0.08" r="0.35">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#f59e0b" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#g1)"/>
+  <rect width="1920" height="1080" fill="url(#r1)"/>
+  <rect width="1920" height="1080" fill="url(#r2)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+
+  <g stroke="#f59e0b" stroke-opacity="0.12" fill="none">
+    <path d="M0,360 C300,290 600,430 960,360 C1320,290 1620,430 1920,360" stroke-width="2"/>
+    <path d="M0,440 C320,370 640,510 960,440 C1280,370 1600,510 1920,440" stroke-width="2"/>
+    <path d="M0,520 C280,450 680,590 960,520 C1240,450 1640,590 1920,520" stroke-width="2"/>
+    <path d="M0,600 C340,530 620,670 960,600 C1300,530 1580,670 1920,600" stroke-width="2"/>
+  </g>
+</svg>

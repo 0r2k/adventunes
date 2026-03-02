@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum HymnStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SegmentType {
+  VERSE
+  CHORUS
+  BRIDGE
+  INTRO
+  OUTRO
+}
+
+enum AudioVariant {
+  VOICE_BG
+  BG_ONLY
+}
+
+enum ThemeMode {
+  CLEAN
+  CLASSIC
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hymns Hymn[]
+
+  @@index([name])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hymnTags HymnTag[]
+
+  @@index([name])
+}
+
+model Hymn {
+  id         String     @id @default(cuid())
+  number     Int        @unique
+  title      String
+  slug       String     @unique
+  status     HymnStatus @default(PUBLISHED)
+  categoryId String
+  createdBy  String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  segments HymnSegment[]
+  audios   HymnAudio[]
+  timeline HymnTimeline[]
+  hymnTags HymnTag[]
+
+  @@index([categoryId, number])
+  @@index([title])
+}
+
+model HymnTag {
+  hymnId String
+  tagId  String
+
+  hymn Hymn @relation(fields: [hymnId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([hymnId, tagId])
+  @@index([tagId])
+}
+
+model HymnSegment {
+  id           String      @id @default(cuid())
+  hymnId       String
+  segmentKey   String
+  type         SegmentType
+  label        String
+  lyrics       String      @db.Text
+  displayOrder Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  hymn     Hymn           @relation(fields: [hymnId], references: [id], onDelete: Cascade)
+  timeline HymnTimeline[]
+
+  @@unique([hymnId, segmentKey])
+  @@index([hymnId, displayOrder])
+}
+
+model HymnAudio {
+  id         String       @id @default(cuid())
+  hymnId     String
+  variant    AudioVariant
+  title      String?
+  storagePath String
+  durationMs Int?
+  mimeType   String?
+  fileSize   Int?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  hymn Hymn @relation(fields: [hymnId], references: [id], onDelete: Cascade)
+
+  @@unique([hymnId, variant])
+  @@index([hymnId, variant])
+}
+
+model HymnTimeline {
+  id           String       @id @default(cuid())
+  hymnId       String
+  segmentId    String
+  audioVariant AudioVariant
+  startMs      Int
+  orderIndex   Int
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  hymn    Hymn        @relation(fields: [hymnId], references: [id], onDelete: Cascade)
+  segment HymnSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+
+  @@index([hymnId, audioVariant, startMs])
+  @@index([segmentId])
+  @@unique([hymnId, audioVariant, orderIndex])
+}
+
+model UserProfile {
+  id              String    @id @default(cuid())
+  clerkUserId     String    @unique
+  email           String?   @unique
+  role            UserRole  @default(USER)
+  themePreference ThemeMode @default(CLEAN)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
