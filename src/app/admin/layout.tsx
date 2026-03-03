@@ -1,16 +1,20 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
+import { UserButton } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
 import { isAdmin } from "@/lib/auth/admin";
+import { AuthSync } from "@/components/layout/auth-sync";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth();
 
+  // Si no hay usuario, permitimos que el cliente sincronice la sesión (handshake)
+  // en lugar de redirigir inmediatamente, lo que causaría un bucle.
   if (!userId) {
-    redirect("/sign-in?redirect_url=/admin");
+    return <AuthSync />;
   }
 
   const allowed = await isAdmin();
@@ -35,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           >
             Categorías y etiquetas
           </Link>
+          <UserButton afterSignOutUrl="/" />
         </div>
       </div>
 

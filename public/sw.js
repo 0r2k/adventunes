@@ -1,6 +1,6 @@
-const SHELL_CACHE = "hymn-shell-v1";
-const DYNAMIC_CACHE = "hymn-dynamic-v1";
-const AUDIO_CACHE = "hymn-audio-v1";
+const SHELL_CACHE = "hymn-shell-v2";
+const DYNAMIC_CACHE = "hymn-dynamic-v2";
+const AUDIO_CACHE = "hymn-audio-v2";
 
 const SHELL_ASSETS = ["/", "/manifest.webmanifest"];
 
@@ -32,8 +32,22 @@ function isAudioRequest(request) {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+  const url = new URL(request.url);
 
+  // Ignore non-GET requests
   if (request.method !== "GET") {
+    return;
+  }
+
+  // Ignore Next.js internals, RSC, Clerk, and Admin routes
+  if (
+    url.pathname.startsWith("/_next") ||
+    url.searchParams.has("_rsc") ||
+    url.searchParams.has("__clerk_db_jwt") ||
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/sign-in") ||
+    url.pathname.startsWith("/api/auth")
+  ) {
     return;
   }
 
@@ -47,7 +61,8 @@ self.addEventListener("fetch", (event) => {
 
         const network = await fetch(request);
         if (network.ok || network.type === "opaque") {
-          cache.put(request, network.clone());
+          const cloned = network.clone();
+          cache.put(request, cloned);
         }
         return network;
       }),
@@ -76,7 +91,8 @@ self.addEventListener("fetch", (event) => {
       const networkFetch = fetch(request)
         .then((response) => {
           if (response.ok || response.type === "opaque") {
-            caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, response.clone()));
+            const cloned = response.clone();
+            caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, cloned));
           }
           return response;
         })

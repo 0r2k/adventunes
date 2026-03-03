@@ -37,8 +37,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div
               className="pointer-events-none absolute inset-0 -z-10 bg-stone-950"
               style={{
-                backgroundImage: `radial-gradient(circle_at_20%_20%,rgba(245,158,11,0.18),transparent_45%),radial-gradient(circle_at_80%_0%,rgba(239,68,68,0.15),transparent_35%),linear-gradient(160deg,#0c0a09,#111827,#172554),url(${backgroundAssets.appShell})`,
-                backgroundSize: "auto, auto, auto, cover",
+                backgroundImage: `radial-gradient(circle at 20% 20%,rgba(245,158,11,0.18),transparent 45%),radial-gradient(circle at 80% 0%,rgba(239,68,68,0.15),transparent 35%),url(${backgroundAssets.appShell}),linear-gradient(160deg,#0c0a09,#111827,#172554)`,
+                backgroundSize: "auto, auto, cover, auto",
                 backgroundPosition: "center",
               }}
             />

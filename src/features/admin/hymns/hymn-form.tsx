@@ -104,28 +104,25 @@ export function HymnForm({ categories, tags, initialData }: HymnFormProps) {
         initialData?.segments ??
         [
           {
-            segmentKey: "verse-1",
+            segmentKey: "segment-1",
             type: SegmentType.VERSE,
-            label: "Estrofa 1",
+            label: "Segmento 1",
             lyrics: "",
             displayOrder: 0,
           },
         ],
-      audios:
-        initialData?.audios?.length
-          ? initialData.audios
-          : [
-              {
-                variant: AudioVariant.VOICE_BG,
-                title: "Voz + fondo",
-                storagePath: "",
-              },
-              {
-                variant: AudioVariant.BG_ONLY,
-                title: "Solo fondo",
-                storagePath: "",
-              },
-            ],
+      audios: [
+        initialData?.audios?.find((a) => a.variant === AudioVariant.VOICE_BG) ?? {
+          variant: AudioVariant.VOICE_BG,
+          title: "Voz + fondo",
+          storagePath: "",
+        },
+        initialData?.audios?.find((a) => a.variant === AudioVariant.BG_ONLY) ?? {
+          variant: AudioVariant.BG_ONLY,
+          title: "Solo fondo",
+          storagePath: "",
+        },
+      ],
       timeline:
         initialData?.timeline?.map((entry) => ({
           audioVariant: entry.audioVariant,
@@ -197,7 +194,7 @@ export function HymnForm({ categories, tags, initialData }: HymnFormProps) {
   }
 
   function addTimelineEntry() {
-    const fallbackSegmentKey = watchedSegments[0]?.segmentKey ?? "verse-1";
+    const fallbackSegmentKey = watchedSegments[0]?.segmentKey ?? "segment-1";
     timelineArray.append({
       audioVariant: AudioVariant.VOICE_BG,
       segmentKey: fallbackSegmentKey,
@@ -208,7 +205,7 @@ export function HymnForm({ categories, tags, initialData }: HymnFormProps) {
   function markNow(variant: AudioVariant) {
     const audio = document.querySelector<HTMLAudioElement>(`audio[data-variant='${variant}']`);
     const ms = audio ? Math.round(audio.currentTime * 1000) : 0;
-    const fallbackSegmentKey = watchedSegments[0]?.segmentKey ?? "verse-1";
+    const fallbackSegmentKey = watchedSegments[0]?.segmentKey ?? "segment-1";
 
     timelineArray.append({
       audioVariant: variant,
@@ -319,96 +316,124 @@ export function HymnForm({ categories, tags, initialData }: HymnFormProps) {
 
       <section className="space-y-3 rounded-xl border border-stone-800 bg-stone-900/70 p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-stone-100">Segmentos (estrofas/coro)</h2>
+          <h2 className="text-lg font-semibold text-stone-100">Letra del himno</h2>
           <Button
             type="button"
             variant="outline"
             onClick={() =>
               segmentsArray.append({
-                segmentKey: `segment-${segmentsArray.fields.length + 1}`,
+                segmentKey: `segment-${Date.now()}`,
                 type: SegmentType.VERSE,
-                label: `Segmento ${segmentsArray.fields.length + 1}`,
+                label: `Bloque ${segmentsArray.fields.length + 1}`,
                 lyrics: "",
                 displayOrder: segmentsArray.fields.length,
               })
             }
           >
             <Plus className="mr-1 h-4 w-4" />
-            Agregar segmento
+            Agregar bloque
           </Button>
         </div>
 
         <div className="grid gap-4">
           {segmentsArray.fields.map((field, index) => (
             <div key={field.id} className="rounded-lg border border-stone-700 bg-stone-950/40 p-3">
-              <div className="mb-2 grid gap-2 md:grid-cols-4">
-                <Input placeholder="segmentKey" {...form.register(`segments.${index}.segmentKey`)} />
-                <Select
-                  options={[
-                    { value: SegmentType.VERSE, label: "Estrofa" },
-                    { value: SegmentType.CHORUS, label: "Coro" },
-                    { value: SegmentType.BRIDGE, label: "Puente" },
-                    { value: SegmentType.INTRO, label: "Intro" },
-                    { value: SegmentType.OUTRO, label: "Outro" },
-                  ]}
-                  {...form.register(`segments.${index}.type`)}
-                />
-                <Input placeholder="Etiqueta visual" {...form.register(`segments.${index}.label`)} />
-                <Button type="button" variant="destructive" onClick={() => segmentsArray.remove(index)}>
-                  <Trash2 className="mr-1 h-4 w-4" />
-                  Quitar
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-stone-500">
+                  Bloque #{index + 1}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-1 text-red-400 hover:bg-red-950/30 hover:text-red-300"
+                  onClick={() => segmentsArray.remove(index)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span className="sr-only">Quitar</span>
                 </Button>
               </div>
-              <Textarea rows={5} placeholder="Letra" {...form.register(`segments.${index}.lyrics`)} />
+
+              <input type="hidden" {...form.register(`segments.${index}.segmentKey`)} />
+              <input type="hidden" {...form.register(`segments.${index}.type`)} />
+              <input type="hidden" {...form.register(`segments.${index}.label`)} />
+
+              <Textarea
+                rows={4}
+                placeholder="Escribe la letra aquí..."
+                className="resize-none border-stone-800 bg-stone-900 font-serif text-lg leading-relaxed text-stone-200 focus:border-amber-500/50 focus:ring-amber-500/20"
+                {...form.register(`segments.${index}.lyrics`)}
+              />
             </div>
           ))}
         </div>
       </section>
 
       <section className="space-y-3 rounded-xl border border-stone-800 bg-stone-900/70 p-4">
-        <h2 className="text-lg font-semibold text-stone-100">Audio por variante</h2>
+        <h2 className="text-lg font-semibold text-stone-100">Archivos de audio</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          {audiosArray.fields.map((field, index) => (
-            <div key={field.id} className="space-y-2 rounded-lg border border-stone-700 bg-stone-950/40 p-3">
-              <Select
-                options={[
-                  { value: AudioVariant.VOICE_BG, label: "Voz + fondo" },
-                  { value: AudioVariant.BG_ONLY, label: "Solo fondo" },
-                ]}
-                {...form.register(`audios.${index}.variant`)}
-              />
-              <Input placeholder="Título de variante" {...form.register(`audios.${index}.title`)} />
-              <Input placeholder="URL o path de audio" {...form.register(`audios.${index}.storagePath`)} />
+          {audiosArray.fields.map((field, index) => {
+            const variant = form.getValues(`audios.${index}.variant`);
+            const label = variant === AudioVariant.VOICE_BG ? "Voz + fondo (Principal)" : "Solo fondo (Instrumental)";
 
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-700 px-3 py-2 text-sm text-stone-200">
-                  <Upload className="h-4 w-4" />
-                  Subir MP3
-                  <input
-                    type="file"
-                    accept="audio/mpeg,audio/mp3"
-                    className="hidden"
-                    onChange={(event) => handleAudioUpload(index, event.target.files?.[0] ?? null)}
+            return (
+              <div key={field.id} className="space-y-3 rounded-lg border border-stone-700 bg-stone-950/40 p-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-medium text-amber-100">{label}</h3>
+                  {uploadingIndex === index ? (
+                    <span className="text-xs animate-pulse text-amber-400">Subiendo...</span>
+                  ) : null}
+                </div>
+
+                <input type="hidden" {...form.register(`audios.${index}.variant`)} />
+                <input type="hidden" {...form.register(`audios.${index}.title`)} />
+
+                <div className="flex flex-col gap-3">
+                  <Input
+                    placeholder="https://..."
+                    {...form.register(`audios.${index}.storagePath`)}
+                    className="h-8 border-stone-800 bg-stone-900 text-xs text-stone-400"
                   />
-                </label>
-                <Button type="button" variant="outline" onClick={() => markNow(form.getValues(`audios.${index}.variant`))}>
-                  Marcar tiempo actual
-                </Button>
+
+                  <div className="flex items-center gap-2">
+                    <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-stone-600 bg-stone-900/50 px-4 py-3 text-sm text-stone-300 transition-colors hover:border-amber-500/50 hover:bg-stone-800 hover:text-amber-100">
+                      <Upload className="h-4 w-4" />
+                      {form.watch(`audios.${index}.storagePath`) ? "Cambiar archivo" : "Subir archivo MP3"}
+                      <input
+                        type="file"
+                        accept="audio/mpeg,audio/mp3"
+                        className="hidden"
+                        onChange={(event) => handleAudioUpload(index, event.target.files?.[0] ?? null)}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {form.watch(`audios.${index}.storagePath`) ? (
+                  <div className="mt-2 rounded bg-stone-900 p-2">
+                    <audio
+                      data-variant={variant}
+                      controls
+                      preload="metadata"
+                      src={form.watch(`audios.${index}.storagePath`)}
+                      className="h-8 w-full"
+                    />
+                    <div className="mt-2 flex justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-xs text-stone-400 hover:text-amber-300"
+                        onClick={() => markNow(variant)}
+                      >
+                        ⏱ Marcar tiempo en timeline
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
-
-              {uploadingIndex === index ? <p className="text-xs text-amber-200">Subiendo audio...</p> : null}
-
-              {form.watch(`audios.${index}.storagePath`) ? (
-                <audio
-                  data-variant={form.watch(`audios.${index}.variant`)}
-                  controls
-                  preload="metadata"
-                  src={form.watch(`audios.${index}.storagePath`)}
-                  className="w-full"
-                />
-              ) : null}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
