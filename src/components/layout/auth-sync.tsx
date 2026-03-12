@@ -11,9 +11,18 @@ export function AuthSync() {
   useEffect(() => {
     if (isLoaded) {
       if (isSignedIn) {
-        // Si el cliente está autenticado, refrescamos la página
-        // para que el servidor (Layout) reconozca la cookie de sesión.
-        router.refresh();
+        // Verificar si ya intentamos refrescar la sesión recientemente para evitar bucles
+        const lastSync = sessionStorage.getItem("auth_sync_attempt");
+        const now = Date.now();
+        
+        if (!lastSync || now - parseInt(lastSync) > 5000) {
+          sessionStorage.setItem("auth_sync_attempt", now.toString());
+          // Si el cliente está autenticado, refrescamos la página
+          // para que el servidor (Layout) reconozca la cookie de sesión.
+          router.refresh();
+        } else {
+          console.warn("AuthSync: Detectado posible bucle de sincronización. El middleware podría no estar pasando la sesión.");
+        }
       } else {
         // Si no está autenticado ni en cliente, redirigir al login
         router.push("/sign-in?redirect_url=/admin");
